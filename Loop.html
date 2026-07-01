@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Loop - Chat App</title>
-    
+
     <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js">
+    </script>
 
     <style>
         * {
@@ -60,17 +61,10 @@
             letter-spacing: 3px;
         }
 
-        #loadingScreen .app-sub {
-            color: rgba(255,255,255,0.7);
-            font-size: 14px;
-            margin-top: 5px;
-            letter-spacing: 2px;
-        }
-
         #loadingScreen .loader {
             width: 50px;
             height: 50px;
-            border: 4px solid rgba(255,255,255,0.3);
+            border: 4px solid rgba(255, 255, 255, 0.3);
             border-top: 4px solid white;
             border-radius: 50%;
             animation: spin 1s linear infinite;
@@ -78,13 +72,22 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
         }
 
         .app-container {
@@ -111,7 +114,7 @@
             display: flex;
         }
 
-        /* ========== AUTH ========== */
+        /* ========== LOGIN / DAFTAR ========== */
         .auth-container {
             flex: 1;
             display: flex;
@@ -150,6 +153,7 @@
             font-size: 16px;
             margin-bottom: 12px;
             transition: border-color 0.3s;
+            width: 100%;
         }
 
         .auth-container input:focus {
@@ -157,7 +161,7 @@
             border-color: #25D366;
         }
 
-        .auth-container button {
+        .auth-container .btn-primary {
             padding: 15px;
             background: #25D366;
             color: white;
@@ -167,29 +171,35 @@
             font-weight: bold;
             cursor: pointer;
             transition: background 0.3s;
+            width: 100%;
         }
 
-        .auth-container button:hover {
+        .auth-container .btn-primary:hover {
             background: #128C7E;
         }
 
-        .auth-container button:disabled {
+        .auth-container .btn-primary:disabled {
             background: #ccc;
             cursor: not-allowed;
         }
 
-        .auth-container .link {
-            text-align: center;
-            margin-top: 15px;
-            color: #666;
-            font-size: 14px;
-        }
-
-        .auth-container .link a {
+        .auth-container .btn-secondary {
+            padding: 15px;
+            background: transparent;
             color: #25D366;
-            text-decoration: none;
+            border: 2px solid #25D366;
+            border-radius: 8px;
+            font-size: 18px;
             font-weight: bold;
             cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .auth-container .btn-secondary:hover {
+            background: #25D366;
+            color: white;
         }
 
         .auth-container .error-msg {
@@ -212,107 +222,35 @@
             display: none;
         }
 
-        .auth-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 5px;
-        }
-
-        .auth-tabs button {
-            flex: 1;
-            padding: 10px;
-            background: none;
-            border: none;
-            font-size: 16px;
-            font-weight: bold;
-            color: #999;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s;
-        }
-
-        .auth-tabs button.active {
-            color: #25D366;
-            border-bottom-color: #25D366;
-        }
-
-        .otp-input-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
-        .otp-input-group input {
-            flex: 1;
-            margin-bottom: 0;
-        }
-
-        .otp-input-group button {
-            padding: 15px 20px;
-            font-size: 14px;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .otp-input {
-            letter-spacing: 8px;
-            font-size: 20px !important;
+        .auth-container .info-text {
             text-align: center;
-            font-weight: bold;
-        }
-
-        .timer-text {
-            text-align: center;
-            color: #999;
-            font-size: 13px;
-            margin-top: 8px;
-        }
-
-        .phone-input-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            background: white;
-            transition: border-color 0.3s;
-            margin-bottom: 12px;
-        }
-
-        .phone-input-wrapper:focus-within {
-            border-color: #25D366;
-        }
-
-        .phone-input-wrapper .prefix {
-            padding: 15px 8px 15px 15px;
-            color: #666;
-            font-weight: bold;
-            font-size: 16px;
-            flex-shrink: 0;
-            background: transparent;
-        }
-
-        .phone-input-wrapper input {
-            flex: 1;
-            border: none !important;
-            border-radius: 8px;
-            padding: 15px 15px 15px 5px;
-            margin-bottom: 0 !important;
-            background: transparent;
-        }
-
-        .phone-input-wrapper input:focus {
-            outline: none !important;
-        }
-
-        .phone-format-hint {
-            text-align: center;
+            margin-top: 15px;
             color: #999;
             font-size: 12px;
-            margin-top: -8px;
-            margin-bottom: 12px;
+        }
+
+        .auth-container .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .auth-container .divider::before,
+        .auth-container .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .auth-container .divider::before {
+            margin-right: 15px;
+        }
+
+        .auth-container .divider::after {
+            margin-left: 15px;
         }
 
         /* ========== CHAT LIST ========== */
@@ -346,7 +284,7 @@
         }
 
         .chat-list-header .header-actions button {
-            background: rgba(255,255,255,0.2);
+            background: rgba(255, 255, 255, 0.2);
             color: white;
             border: none;
             padding: 6px 12px;
@@ -356,7 +294,7 @@
         }
 
         .chat-list-header .header-actions button:hover {
-            background: rgba(255,255,255,0.3);
+            background: rgba(255, 255, 255, 0.3);
         }
 
         .search-bar {
@@ -444,17 +382,7 @@
             color: #999;
         }
 
-        .chat-item .chat-meta .badge {
-            background: #25D366;
-            color: white;
-            border-radius: 50%;
-            padding: 2px 8px;
-            font-size: 12px;
-            margin-top: 4px;
-            display: inline-block;
-        }
-
-        /* ========== MODAL TAMBAH KONTAK ========== */
+        /* ========== MODAL ========== */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -462,7 +390,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.5);
+            background: rgba(0, 0, 0, 0.5);
             z-index: 1000;
             justify-content: center;
             align-items: center;
@@ -484,8 +412,14 @@
         }
 
         @keyframes modalIn {
-            from { transform: scale(0.9); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
         }
 
         .modal-box h3 {
@@ -514,8 +448,7 @@
             margin-bottom: 5px;
         }
 
-        .modal-box .input-group input,
-        .modal-box .input-group select {
+        .modal-box .input-group input {
             width: 100%;
             padding: 12px 15px;
             border: 2px solid #ddd;
@@ -524,40 +457,9 @@
             transition: border-color 0.3s;
         }
 
-        .modal-box .input-group input:focus,
-        .modal-box .input-group select:focus {
+        .modal-box .input-group input:focus {
             outline: none;
             border-color: #25D366;
-        }
-
-        .modal-box .input-group .phone-wrapper {
-            display: flex;
-            align-items: center;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            transition: border-color 0.3s;
-        }
-
-        .modal-box .input-group .phone-wrapper:focus-within {
-            border-color: #25D366;
-        }
-
-        .modal-box .input-group .phone-wrapper .prefix {
-            padding: 12px 8px 12px 15px;
-            color: #666;
-            font-weight: bold;
-            font-size: 14px;
-            flex-shrink: 0;
-        }
-
-        .modal-box .input-group .phone-wrapper input {
-            border: none !important;
-            padding: 12px 15px 12px 5px;
-            flex: 1;
-        }
-
-        .modal-box .input-group .phone-wrapper input:focus {
-            outline: none !important;
         }
 
         .modal-box .btn-group {
@@ -677,15 +579,6 @@
             opacity: 0.8;
         }
 
-        .chat-room-header .room-actions button {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-            padding: 5px;
-        }
-
         .chat-messages {
             flex: 1;
             overflow-y: auto;
@@ -736,8 +629,14 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .chat-input-area {
@@ -789,19 +688,6 @@
             margin-bottom: 15px;
         }
 
-        .online-status {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            background: #25D366;
-            border-radius: 50%;
-            margin-left: 5px;
-        }
-
-        .online-status.offline {
-            background: #999;
-        }
-
         .chat-list-header h2::before {
             content: "🗨️";
             margin-right: 5px;
@@ -825,12 +711,6 @@
             .message {
                 max-width: 85%;
             }
-            .otp-input-group {
-                flex-direction: column;
-            }
-            .otp-input-group button {
-                width: 100%;
-            }
             .modal-box {
                 width: 95%;
                 padding: 20px;
@@ -848,65 +728,33 @@
     <div id="loadingScreen">
         <div class="logo">🗨️</div>
         <div class="app-name">Loop</div>
-        <div class="app-sub">Terhubung. Mengobrol. Berulang.</div>
         <div class="loader"></div>
     </div>
 
     <!-- ========== MAIN APP ========== -->
     <div id="appContainer" class="app-container">
 
-        <!-- ===== HALAMAN AUTH ===== -->
+        <!-- ===== HALAMAN LOGIN / DAFTAR ===== -->
         <div id="authPage" class="page active">
             <div class="auth-container">
                 <div class="logo-text">🗨️</div>
                 <div class="app-title">Loop</div>
-                <p class="sub-text" id="authSubText">Mulai terhubung dengan Loop</p>
+                <p class="sub-text" id="authSubText">Masuk ke akun Anda</p>
 
                 <div id="errorMsg" class="error-msg"></div>
                 <div id="successMsg" class="success-msg"></div>
 
-                <div class="auth-tabs">
-                    <button class="active" id="tabEmail" onclick="switchTab('email')">📧 Email</button>
-                    <button id="tabPhone" onclick="switchTab('phone')">📱 Telepon</button>
-                </div>
+                <input type="text" id="nameInput" placeholder="Nama Anda" required>
+                <button class="btn-primary" onclick="login()" id="authBtn">Masuk</button>
 
-                <!-- Email -->
-                <div id="emailSection">
-                    <form id="emailForm">
-                        <input type="email" id="emailInput" placeholder="Masukkan email Anda" required>
-                        <button type="submit" id="sendOtpBtn">Kirim Kode Verifikasi</button>
-                    </form>
-                    <div id="otpSection" style="display:none;">
-                        <div class="otp-input-group">
-                            <input type="text" id="otpInput" class="otp-input" placeholder="••••••" maxlength="6" inputmode="numeric">
-                            <button id="verifyOtpBtn" onclick="verifyOTP()">Verifikasi</button>
-                        </div>
-                        <div class="timer-text" id="timerText">Kode akan kadaluarsa dalam 5:00</div>
-                        <div class="link"><a onclick="resendOTP()">Kirim ulang kode</a></div>
-                    </div>
-                </div>
+                <div class="divider">atau</div>
 
-                <!-- Phone -->
-                <div id="phoneSection" style="display:none;">
-                    <div class="phone-input-wrapper">
-                        <span class="prefix">+62</span>
-                        <input type="tel" id="phoneInput" placeholder="812-3456-7890" autocomplete="tel">
-                    </div>
-                    <div class="phone-format-hint">📱 Cukup masukkan nomor tanpa +62 (contoh: 8123456789)</div>
-                    <button onclick="sendPhoneCode()" id="sendPhoneBtn">Kirim Kode via SMS</button>
-                    <div id="otpPhoneSection" style="display:none; margin-top:15px;">
-                        <div class="otp-input-group">
-                            <input type="text" id="otpPhoneInput" class="otp-input" placeholder="••••••" maxlength="6" inputmode="numeric">
-                            <button id="verifyPhoneBtn" onclick="verifyPhoneOTP()">Verifikasi</button>
-                        </div>
-                        <div class="timer-text" id="phoneTimerText">Kode akan kadaluarsa dalam 5:00</div>
-                        <div class="link"><a onclick="resendPhoneOTP()">Kirim ulang kode</a></div>
-                    </div>
-                    <div id="recaptcha-container"></div>
-                </div>
+                <button class="btn-secondary" onclick="toggleAuthMode()" id="toggleBtn">
+                    🔄 Belum punya akun? Daftar
+                </button>
 
-                <div class="link" style="margin-top:20px;">
-                    Dengan melanjutkan, Anda menyetujui <a>Ketentuan Layanan</a> Loop
+                <div class="info-text">
+                    💡 Nama akan terlihat oleh pengguna lain
                 </div>
             </div>
         </div>
@@ -922,7 +770,7 @@
                 </div>
             </div>
             <div class="search-bar">
-                <input type="text" id="searchChat" placeholder="Cari chat di Loop..." oninput="filterChats()">
+                <input type="text" id="searchChat" placeholder="Cari chat..." oninput="filterChats()">
             </div>
             <div id="chatList" class="chat-list"></div>
         </div>
@@ -935,21 +783,18 @@
                     <div class="room-avatar" id="roomAvatar">A</div>
                     <div class="room-info">
                         <div class="room-name" id="roomName">Nama</div>
-                        <div class="room-status" id="roomStatus">Online <span class="online-status" id="onlineDot"></span></div>
-                    </div>
-                    <div class="room-actions">
-                        <button onclick="clearChat()" title="Hapus chat">🗑️</button>
+                        <div class="room-status" id="roomStatus">Online</div>
                     </div>
                 </div>
                 <div id="chatMessages" class="chat-messages">
                     <div class="empty-state">
                         <div class="icon">🗨️</div>
-                        <p>Belum ada pesan di Loop</p>
+                        <p>Belum ada pesan</p>
                         <p style="font-size:12px;color:#bbb;">Mulai obrolan sekarang!</p>
                     </div>
                 </div>
                 <div class="chat-input-area">
-                    <input type="text" id="messageInput" placeholder="Ketik pesan di Loop..." autocomplete="off">
+                    <input type="text" id="messageInput" placeholder="Ketik pesan..." autocomplete="off">
                     <button onclick="sendMessage()">Kirim</button>
                 </div>
             </div>
@@ -961,36 +806,20 @@
     <div id="addContactModal" class="modal-overlay">
         <div class="modal-box">
             <h3>➕ Tambah Kontak</h3>
-            <p class="modal-sub">Temukan teman dengan email atau nomor telepon</p>
+            <p class="modal-sub">Cari pengguna berdasarkan nama</p>
 
             <div id="modalError" class="modal-error"></div>
             <div id="modalSuccess" class="modal-success"></div>
 
             <div class="input-group">
-                <label>Cari berdasarkan</label>
-                <select id="contactType" onchange="toggleContactInput()">
-                    <option value="email">📧 Email</option>
-                    <option value="phone">📱 Nomor Telepon</option>
-                </select>
+                <label>Nama Pengguna</label>
+                <input type="text" id="contactSearch" placeholder="Ketik nama..." oninput="searchUsers()">
             </div>
 
-            <div class="input-group" id="emailInputGroup">
-                <label>Email</label>
-                <input type="email" id="contactEmail" placeholder="Masukkan email teman">
-            </div>
-
-            <div class="input-group" id="phoneInputGroup" style="display:none;">
-                <label>Nomor Telepon</label>
-                <div class="phone-wrapper">
-                    <span class="prefix">+62</span>
-                    <input type="tel" id="contactPhone" placeholder="812-3456-7890">
-                </div>
-                <div style="font-size:11px;color:#999;margin-top:4px;">Cukup masukkan nomor tanpa +62</div>
-            </div>
+            <div id="searchResults" style="margin-bottom:15px;max-height:200px;overflow-y:auto;"></div>
 
             <div class="btn-group">
                 <button class="btn-secondary" onclick="closeAddContact()">Batal</button>
-                <button class="btn-primary" onclick="addContact()">Tambah Kontak</button>
             </div>
         </div>
     </div>
@@ -1011,404 +840,256 @@
         };
 
         // ============================================================
-        // INISIALISASI FIREBASE
+        // INISIALISASI
         // ============================================================
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        const auth = firebase.auth();
-        let confirmationResult = null;
-        let phoneConfirmationResult = null;
-        let timerInterval = null;
-        let phoneTimerInterval = null;
-        let timeLeft = 300;
-        let phoneTimeLeft = 300;
-        let recaptchaVerifier = null;
+        let database = null;
+        let isLoginMode = true;
 
-        let users = [];
-        let chats = [];
+        try {
+            firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+            console.log('✅ Firebase connected');
+        } catch (error) {
+            console.error('❌ Firebase error:', error);
+            alert('Error koneksi Firebase: ' + error.message);
+        }
+
         let currentUser = null;
         let currentChatId = null;
+        let allUsers = [];
+        let chats = [];
         let messageListeners = {};
 
         // ============================================================
         // LOADING
         // ============================================================
         window.addEventListener('load', function() {
-            setTimeout(() => {
+            console.log('⏳ Loading...');
+
+            setTimeout(function() {
+                console.log('✅ Loading selesai');
                 document.getElementById('loadingScreen').classList.add('hide');
                 document.getElementById('appContainer').classList.add('active');
 
-                recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
-                    'size': 'invisible'
-                });
-
-                auth.onAuthStateChanged(user => {
-                    if (user) {
-                        database.ref('users/' + user.uid).once('value').then(snapshot => {
-                            const userData = snapshot.val();
-                            if (userData) {
-                                currentUser = {
-                                    id: user.uid,
-                                    name: userData.name || 'User',
-                                    email: user.email || '',
-                                    phoneNumber: user.phoneNumber || '',
-                                    avatar: (userData.name || 'U').charAt(0).toUpperCase()
-                                };
-                                localStorage.setItem('loop_currentUser', JSON.stringify(currentUser));
-                                database.ref('users/' + user.uid + '/online').set(true);
-                                database.ref('users/' + user.uid + '/lastSeen').set(Date.now());
+                const savedUser = localStorage.getItem('loop_user');
+                if (savedUser) {
+                    try {
+                        currentUser = JSON.parse(savedUser);
+                        console.log('👤 User ditemukan:', currentUser.name);
+                        // Cek apakah user masih ada di database
+                        database.ref('users/' + currentUser.id).once('value').then(snapshot => {
+                            if (snapshot.exists()) {
                                 loadAllUsers();
                                 loadChats();
                                 showChatList();
                             } else {
+                                localStorage.removeItem('loop_user');
                                 showAuth();
                             }
                         });
-                    } else {
+                    } catch (e) {
+                        console.error('Error parse user:', e);
                         showAuth();
                     }
-                });
+                } else {
+                    showAuth();
+                }
             }, 1500);
         });
 
         // ============================================================
-        // AUTH FUNCTIONS
+        // AUTH MODE
         // ============================================================
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            const btn = document.getElementById('authBtn');
+            const toggleBtn = document.getElementById('toggleBtn');
+            const subText = document.getElementById('authSubText');
+            const errorMsg = document.getElementById('errorMsg');
+            const successMsg = document.getElementById('successMsg');
+
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            if (isLoginMode) {
+                btn.textContent = 'Masuk';
+                toggleBtn.textContent = '🔄 Belum punya akun? Daftar';
+                subText.textContent = 'Masuk ke akun Anda';
+            } else {
+                btn.textContent = 'Daftar';
+                toggleBtn.textContent = '🔄 Sudah punya akun? Masuk';
+                subText.textContent = 'Buat akun baru';
+            }
+        }
+
         function showAuth() {
             document.getElementById('authPage').classList.add('active');
             document.getElementById('chatListPage').classList.remove('active');
             document.getElementById('chatRoomPage').classList.remove('active');
-            document.getElementById('emailSection').style.display = 'block';
-            document.getElementById('phoneSection').style.display = 'none';
-            document.getElementById('otpSection').style.display = 'none';
-            document.getElementById('otpPhoneSection').style.display = 'none';
-            document.getElementById('tabEmail').classList.add('active');
-            document.getElementById('tabPhone').classList.remove('active');
-            hideMessages();
-        }
-
-        function switchTab(tab) {
-            if (tab === 'email') {
-                document.getElementById('emailSection').style.display = 'block';
-                document.getElementById('phoneSection').style.display = 'none';
-                document.getElementById('tabEmail').classList.add('active');
-                document.getElementById('tabPhone').classList.remove('active');
-                document.getElementById('otpSection').style.display = 'none';
-                document.getElementById('otpPhoneSection').style.display = 'none';
-                clearTimer();
-            } else {
-                document.getElementById('emailSection').style.display = 'none';
-                document.getElementById('phoneSection').style.display = 'block';
-                document.getElementById('tabPhone').classList.add('active');
-                document.getElementById('tabEmail').classList.remove('active');
-                document.getElementById('otpSection').style.display = 'none';
-                document.getElementById('otpPhoneSection').style.display = 'none';
-                clearPhoneTimer();
-                if (recaptchaVerifier) recaptchaVerifier.clear();
-            }
-            hideMessages();
-        }
-
-        function showError(msg) {
-            const el = document.getElementById('errorMsg');
-            el.textContent = msg;
-            el.style.display = 'block';
-            setTimeout(() => { el.style.display = 'none'; }, 8000);
-        }
-
-        function showSuccess(msg) {
-            const el = document.getElementById('successMsg');
-            el.textContent = msg;
-            el.style.display = 'block';
-            setTimeout(() => { el.style.display = 'none'; }, 5000);
-        }
-
-        function hideMessages() {
+            document.getElementById('nameInput').value = '';
             document.getElementById('errorMsg').style.display = 'none';
             document.getElementById('successMsg').style.display = 'none';
+            isLoginMode = true;
+            document.getElementById('authBtn').textContent = 'Masuk';
+            document.getElementById('toggleBtn').textContent = '🔄 Belum punya akun? Daftar';
+            document.getElementById('authSubText').textContent = 'Masuk ke akun Anda';
         }
 
         // ============================================================
-        // FORMAT NOMOR
+        // LOGIN / DAFTAR
         // ============================================================
-        function formatIndonesianPhone(phone) {
-            let cleaned = phone.replace(/\D/g, '');
-            cleaned = cleaned.replace(/^0+/, '');
-            if (cleaned.startsWith('62')) return '+' + cleaned;
-            return '+62' + cleaned;
-        }
+        function login() {
+            const name = document.getElementById('nameInput').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+            const successMsg = document.getElementById('successMsg');
+            const btn = document.getElementById('authBtn');
 
-        // ============================================================
-        // EMAIL AUTH
-        // ============================================================
-        document.getElementById('emailForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const email = document.getElementById('emailInput').value.trim();
-            if (!email) return;
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
 
-            const btn = document.getElementById('sendOtpBtn');
+            if (!name) {
+                errorMsg.textContent = '❌ Masukkan nama Anda!';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
             btn.disabled = true;
-            btn.textContent = 'Mengirim...';
-            hideMessages();
+            btn.textContent = 'Memproses...';
 
-            const actionCodeSettings = {
-                url: window.location.href,
-                handleCodeInApp: true
-            };
-
-            auth.sendSignInLinkToEmail(email, actionCodeSettings)
-                .then(() => {
-                    window.localStorage.setItem('emailForSignIn', email);
-                    showSuccess('✅ Kode verifikasi telah dikirim ke ' + email);
-                    document.getElementById('emailForm').style.display = 'none';
-                    document.getElementById('otpSection').style.display = 'block';
-                    document.getElementById('otpInput').focus();
-                    startTimer();
-                    btn.disabled = false;
-                    btn.textContent = 'Kirim Kode Verifikasi';
-                })
-                .catch(error => {
-                    showError('❌ Gagal: ' + error.message);
-                    btn.disabled = false;
-                    btn.textContent = 'Kirim Kode Verifikasi';
-                });
-        });
-
-        function verifyOTP() {
-            const otp = document.getElementById('otpInput').value.trim();
-            if (otp.length !== 6) { showError('❌ Masukkan 6 digit kode'); return; }
-
-            const btn = document.getElementById('verifyOtpBtn');
-            btn.disabled = true;
-            btn.textContent = 'Memverifikasi...';
-            hideMessages();
-
-            const email = window.localStorage.getItem('emailForSignIn');
-            if (!email) { showError('❌ Email tidak ditemukan.'); btn.disabled = false; return; }
-
-            auth.signInWithEmailLink(email, window.location.href)
-                .then(result => checkOrCreateUser(result.user, 'email'))
-                .then(() => { localStorage.removeItem('emailForSignIn'); clearTimer(); btn.disabled = false; btn.textContent = 'Verifikasi'; })
-                .catch(error => { showError('❌ ' + error.message); btn.disabled = false; btn.textContent = 'Verifikasi'; });
-        }
-
-        function resendOTP() {
-            const email = window.localStorage.getItem('emailForSignIn');
-            if (!email) { showError('❌ Email tidak ditemukan.'); return; }
-            showSuccess('📧 Kirim ulang kode ke ' + email);
-            const actionCodeSettings = { url: window.location.href, handleCodeInApp: true };
-            auth.sendSignInLinkToEmail(email, actionCodeSettings).catch(e => showError('❌ ' + e.message));
-        }
-
-        // ============================================================
-// PHONE AUTH - FIX VERSION 2
-// ============================================================
-
-// Hapus reCAPTCHA lama dan buat baru
-function resetRecaptcha() {
-    try {
-        if (recaptchaVerifier) {
-            recaptchaVerifier.clear();
-            recaptchaVerifier = null;
-        }
-    } catch(e) {}
-    
-    // Buat reCAPTCHA baru dengan ukuran visible (bukan invisible)
-    recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
-        'size': 'normal',
-        'callback': function(response) {
-            console.log('✅ reCAPTCHA selesai');
-        },
-        'expired-callback': function() {
-            console.log('⏰ reCAPTCHA expired, reset...');
-            resetRecaptcha();
-        }
-    });
-    
-    return recaptchaVerifier.render();
-}
-
-// Kirim kode dengan reCAPTCHA visible
-function sendPhoneCode() {
-    let rawPhone = document.getElementById('phoneInput').value.trim();
-    rawPhone = rawPhone.replace(/[^0-9]/g, '');
-    
-    if (!rawPhone) {
-        showError('❌ Masukkan nomor telepon!');
-        return;
-    }
-
-    // Format ke +62 dengan benar
-    let phoneNumber = rawPhone;
-    phoneNumber = phoneNumber.replace(/^0+/, '');
-    if (!phoneNumber.startsWith('62')) {
-        phoneNumber = '+62' + phoneNumber;
-    } else {
-        phoneNumber = '+' + phoneNumber;
-    }
-
-    const digits = phoneNumber.replace(/\D/g, '');
-    if (digits.length < 10) {
-        showError('❌ Nomor minimal 10 digit!');
-        return;
-    }
-
-    const btn = document.getElementById('sendPhoneBtn');
-    btn.disabled = true;
-    btn.textContent = 'Mengirim...';
-    hideMessages();
-
-    // Reset reCAPTCHA dulu
-    resetRecaptcha().then(function() {
-        console.log('📱 Mengirim ke:', phoneNumber);
-        return auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier);
-    })
-    .then(function(confirmation) {
-        phoneConfirmationResult = confirmation;
-        document.getElementById('otpPhoneSection').style.display = 'block';
-        document.getElementById('sendPhoneBtn').style.display = 'none';
-        showSuccess('✅ Kode dikirim ke ' + phoneNumber);
-        btn.disabled = false;
-        btn.textContent = 'Kirim Kode via SMS';
-        startPhoneTimer();
-        document.getElementById('otpPhoneInput').focus();
-        document.getElementById('otpPhoneInput').value = '';
-    })
-    .catch(function(error) {
-        console.error('❌ Error:', error);
-        let errorMsg = error.message;
-        if (error.code === 'auth/operation-not-allowed') {
-            errorMsg = 'Phone Authentication belum aktif. Coba refresh halaman.';
-        } else if (error.code === 'auth/invalid-phone-number') {
-            errorMsg = 'Nomor tidak valid. Gunakan 8123456789';
-        } else if (error.code === 'auth/too-many-requests') {
-            errorMsg = 'Terlalu banyak permintaan. Tunggu 5 menit.';
-        }
-        showError('❌ ' + errorMsg);
-        btn.disabled = false;
-        btn.textContent = 'Kirim Kode via SMS';
-        document.getElementById('sendPhoneBtn').style.display = 'block';
-        resetRecaptcha();
-    });
-}
-
-        // ============================================================
-        // CHECK OR CREATE USER
-        // ============================================================
-        function checkOrCreateUser(user, type) {
-            return new Promise((resolve, reject) => {
-                const userRef = database.ref('users/' + user.uid);
-                userRef.once('value').then(snapshot => {
+            // Cari user dengan nama yang sama
+            database.ref('users').orderByChild('name').equalTo(name).once('value')
+                .then(snapshot => {
                     const data = snapshot.val();
+                    let foundUser = null;
+                    let foundKey = null;
+
                     if (data) {
-                        currentUser = {
-                            id: user.uid,
-                            name: data.name || 'User',
-                            email: user.email || '',
-                            phoneNumber: user.phoneNumber || '',
-                            avatar: (data.name || 'U').charAt(0).toUpperCase()
-                        };
-                        localStorage.setItem('loop_currentUser', JSON.stringify(currentUser));
-                        database.ref('users/' + user.uid + '/online').set(true);
-                        database.ref('users/' + user.uid + '/lastSeen').set(Date.now());
-                        loadAllUsers();
-                        loadChats();
-                        showChatList();
-                        resolve();
+                        Object.keys(data).forEach(key => {
+                            if (data[key].name.toLowerCase() === name.toLowerCase()) {
+                                foundUser = data[key];
+                                foundKey = key;
+                            }
+                        });
+                    }
+
+                    if (isLoginMode) {
+                        // MODE LOGIN
+                        if (foundUser) {
+                            // Login berhasil
+                            currentUser = {
+                                id: foundKey,
+                                name: foundUser.name,
+                                avatar: foundUser.avatar || foundUser.name.charAt(0).toUpperCase(),
+                                createdAt: foundUser.createdAt
+                            };
+                            localStorage.setItem('loop_user', JSON.stringify(currentUser));
+                            database.ref('users/' + foundKey + '/online').set(true);
+                            database.ref('users/' + foundKey + '/lastSeen').set(Date.now());
+
+                            successMsg.textContent = '✅ Selamat datang kembali, ' + name + '!';
+                            successMsg.style.display = 'block';
+
+                            setTimeout(() => {
+                                loadAllUsers();
+                                loadChats();
+                                showChatList();
+                                btn.disabled = false;
+                                btn.textContent = isLoginMode ? 'Masuk' : 'Daftar';
+                            }, 500);
+                        } else {
+                            errorMsg.textContent = '❌ Nama "' + name + '" tidak ditemukan. Silakan daftar.';
+                            errorMsg.style.display = 'block';
+                            btn.disabled = false;
+                            btn.textContent = isLoginMode ? 'Masuk' : 'Daftar';
+                        }
                     } else {
-                        const name = prompt('Selamat datang di Loop! Masukkan nama Anda:') || 'User';
-                        const userData = {
+                        // MODE DAFTAR
+                        if (foundUser) {
+                            errorMsg.textContent = '❌ Nama "' + name + '" sudah terdaftar. Silakan masuk.';
+                            errorMsg.style.display = 'block';
+                            btn.disabled = false;
+                            btn.textContent = isLoginMode ? 'Masuk' : 'Daftar';
+                            return;
+                        }
+
+                        // Buat akun baru
+                        const userId = 'user_' + Date.now();
+                        const newUser = {
                             name: name,
-                            email: user.email || '',
-                            phoneNumber: user.phoneNumber || '',
                             avatar: name.charAt(0).toUpperCase(),
                             createdAt: Date.now(),
                             online: true,
                             lastSeen: Date.now()
                         };
-                        userRef.set(userData).then(() => {
+
+                        database.ref('users/' + userId).set(newUser).then(() => {
                             currentUser = {
-                                id: user.uid,
+                                id: userId,
                                 name: name,
-                                email: user.email || '',
-                                phoneNumber: user.phoneNumber || '',
-                                avatar: name.charAt(0).toUpperCase()
+                                avatar: name.charAt(0).toUpperCase(),
+                                createdAt: Date.now()
                             };
-                            localStorage.setItem('loop_currentUser', JSON.stringify(currentUser));
-                            loadAllUsers();
-                            loadChats();
-                            showChatList();
-                            resolve();
-                        }).catch(reject);
+                            localStorage.setItem('loop_user', JSON.stringify(currentUser));
+
+                            successMsg.textContent = '✅ Akun "' + name + '" berhasil dibuat!';
+                            successMsg.style.display = 'block';
+
+                            setTimeout(() => {
+                                loadAllUsers();
+                                loadChats();
+                                showChatList();
+                                btn.disabled = false;
+                                btn.textContent = isLoginMode ? 'Masuk' : 'Daftar';
+                            }, 500);
+                        }).catch(err => {
+                            errorMsg.textContent = '❌ Gagal daftar: ' + err.message;
+                            errorMsg.style.display = 'block';
+                            btn.disabled = false;
+                            btn.textContent = isLoginMode ? 'Masuk' : 'Daftar';
+                        });
                     }
-                }).catch(reject);
-            });
+                })
+                .catch(err => {
+                    errorMsg.textContent = '❌ Error: ' + err.message;
+                    errorMsg.style.display = 'block';
+                    btn.disabled = false;
+                    btn.textContent = isLoginMode ? 'Masuk' : 'Daftar';
+                });
         }
 
-        // ============================================================
-        // TIMER
-        // ============================================================
-        function startTimer() {
-            timeLeft = 300;
-            updateTimerDisplay();
-            clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                timeLeft--;
-                updateTimerDisplay();
-                if (timeLeft <= 0) { clearInterval(timerInterval); document.getElementById('timerText').textContent = '⏰ Kadaluarsa. Kirim ulang.'; }
-            }, 1000);
-        }
-
-        function updateTimerDisplay() {
-            const mins = Math.floor(timeLeft / 60);
-            const secs = timeLeft % 60;
-            document.getElementById('timerText').textContent = `Kode kadaluarsa dalam ${mins}:${secs.toString().padStart(2, '0')}`;
-        }
-
-        function clearTimer() { clearInterval(timerInterval); document.getElementById('timerText').textContent = ''; }
-
-        function startPhoneTimer() {
-            phoneTimeLeft = 300;
-            updatePhoneTimerDisplay();
-            clearInterval(phoneTimerInterval);
-            phoneTimerInterval = setInterval(() => {
-                phoneTimeLeft--;
-                updatePhoneTimerDisplay();
-                if (phoneTimeLeft <= 0) { clearInterval(phoneTimerInterval); document.getElementById('phoneTimerText').textContent = '⏰ Kadaluarsa. Kirim ulang.'; }
-            }, 1000);
-        }
-
-        function updatePhoneTimerDisplay() {
-            const mins = Math.floor(phoneTimeLeft / 60);
-            const secs = phoneTimeLeft % 60;
-            document.getElementById('phoneTimerText').textContent = `Kode kadaluarsa dalam ${mins}:${secs.toString().padStart(2, '0')}`;
-        }
-
-        function clearPhoneTimer() { clearInterval(phoneTimerInterval); document.getElementById('phoneTimerText').textContent = ''; }
+        // Enter key
+        document.getElementById('nameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                login();
+            }
+        });
 
         // ============================================================
         // NAVIGASI
         // ============================================================
-        function showPage(pageId) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.getElementById(pageId).classList.add('active');
-        }
-
         function showChatList() {
-            showPage('chatListPage');
+            document.getElementById('authPage').classList.remove('active');
+            document.getElementById('chatListPage').classList.add('active');
+            document.getElementById('chatRoomPage').classList.remove('active');
             renderChatList();
         }
 
         function showChatRoom(chatId) {
             currentChatId = chatId;
-            showPage('chatRoomPage');
+            document.getElementById('authPage').classList.remove('active');
+            document.getElementById('chatListPage').classList.remove('active');
+            document.getElementById('chatRoomPage').classList.add('active');
             renderChatRoom(chatId);
             document.getElementById('messageInput').focus();
             scrollToBottom();
 
             if (messageListeners[chatId]) messageListeners[chatId]();
             messageListeners[chatId] = database.ref('messages/' + chatId).on('child_added', snapshot => {
-                if (currentChatId === chatId) { renderChatRoom(chatId); scrollToBottom(); }
+                if (currentChatId === chatId) {
+                    renderChatRoom(chatId);
+                    scrollToBottom();
+                }
             });
         }
 
@@ -1422,18 +1103,18 @@ function sendPhoneCode() {
         }
 
         function logout() {
-            if (confirm('Yakin keluar dari Loop?')) {
+            if (confirm('Yakin keluar?')) {
                 if (currentUser) {
                     database.ref('users/' + currentUser.id + '/online').set(false);
                     database.ref('users/' + currentUser.id + '/lastSeen').set(Date.now());
                 }
-                auth.signOut().then(() => {
-                    currentUser = null;
-                    localStorage.removeItem('loop_currentUser');
-                    Object.keys(messageListeners).forEach(key => { database.ref('messages/' + key).off(); });
-                    messageListeners = {};
-                    showAuth();
+                localStorage.removeItem('loop_user');
+                currentUser = null;
+                Object.keys(messageListeners).forEach(key => {
+                    database.ref('messages/' + key).off();
                 });
+                messageListeners = {};
+                showAuth();
             }
         }
 
@@ -1443,13 +1124,15 @@ function sendPhoneCode() {
         function loadAllUsers() {
             database.ref('users').on('value', snapshot => {
                 const data = snapshot.val();
-                users = [];
+                allUsers = [];
                 if (data) {
                     Object.keys(data).forEach(key => {
-                        users.push({ id: key, ...data[key] });
+                        allUsers.push({ id: key, ...data[key] });
                     });
                 }
-                if (document.getElementById('chatListPage').classList.contains('active')) renderChatList();
+                if (document.getElementById('chatListPage').classList.contains('active')) {
+                    renderChatList();
+                }
             });
         }
 
@@ -1465,7 +1148,9 @@ function sendPhoneCode() {
                         }
                     });
                 }
-                if (document.getElementById('chatListPage').classList.contains('active')) renderChatList();
+                if (document.getElementById('chatListPage').classList.contains('active')) {
+                    renderChatList();
+                }
             });
         }
 
@@ -1480,12 +1165,12 @@ function sendPhoneCode() {
 
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="empty-state">
-                        <div class="icon">🗨️</div>
-                        <p>Tidak ada chat di Loop</p>
-                        <p style="font-size:12px;color:#bbb;">Tambahkan kontak dengan tombol + Kontak</p>
-                    </div>
-                `;
+                        <div class="empty-state">
+                            <div class="icon">🗨️</div>
+                            <p>Belum ada chat</p>
+                            <p style="font-size:12px;color:#bbb;">Tambahkan kontak dengan tombol + Kontak</p>
+                        </div>
+                    `;
                 return;
             }
 
@@ -1493,21 +1178,22 @@ function sendPhoneCode() {
                 const isGroup = chat.type === 'group';
                 const avatarChar = isGroup ? '👥' : (chat.avatar || 'U');
                 return `
-                    <div class="chat-item" onclick="openChat('${chat.id}')">
-                        <div class="avatar ${isGroup ? 'group' : ''}">${avatarChar}</div>
-                        <div class="chat-info">
-                            <div class="name">${chat.name}</div>
-                            <div class="last-msg">${chat.lastMessage || 'Mulai chat di Loop...'}</div>
+                        <div class="chat-item" onclick="openChat('${chat.id}')">
+                            <div class="avatar ${isGroup ? 'group' : ''}">${avatarChar}</div>
+                            <div class="chat-info">
+                                <div class="name">${chat.name}</div>
+                                <div class="last-msg">${chat.lastMessage || 'Mulai chat...'}</div>
+                            </div>
+                            <div class="chat-meta">
+                                <div class="time">${chat.lastTime || ''}</div>
+                            </div>
                         </div>
-                        <div class="chat-meta">
-                            <div class="time">${chat.lastTime || ''}</div>
-                        </div>
-                    </div>
-                `;
+                    `;
             }).join('');
         }
 
         function filterChats() { renderChatList(); }
+
         function openChat(chatId) { showChatRoom(chatId); }
 
         // ============================================================
@@ -1515,111 +1201,112 @@ function sendPhoneCode() {
         // ============================================================
         function openAddContact() {
             document.getElementById('addContactModal').classList.add('active');
-            document.getElementById('contactEmail').value = '';
-            document.getElementById('contactPhone').value = '';
+            document.getElementById('contactSearch').value = '';
+            document.getElementById('searchResults').innerHTML = '';
             document.getElementById('modalError').style.display = 'none';
             document.getElementById('modalSuccess').style.display = 'none';
-            toggleContactInput();
+            document.getElementById('contactSearch').focus();
+            searchUsers();
         }
 
         function closeAddContact() {
             document.getElementById('addContactModal').classList.remove('active');
         }
 
-        function toggleContactInput() {
-            const type = document.getElementById('contactType').value;
-            document.getElementById('emailInputGroup').style.display = type === 'email' ? 'block' : 'none';
-            document.getElementById('phoneInputGroup').style.display = type === 'phone' ? 'block' : 'none';
-        }
+        function searchUsers() {
+            const query = document.getElementById('contactSearch').value.toLowerCase().trim();
+            const results = document.getElementById('searchResults');
 
-        function addContact() {
-            const type = document.getElementById('contactType').value;
-            const modalError = document.getElementById('modalError');
-            const modalSuccess = document.getElementById('modalSuccess');
-            modalError.style.display = 'none';
-            modalSuccess.style.display = 'none';
+            let filtered = allUsers.filter(u => u.id !== currentUser.id);
 
-            let searchValue = '';
-
-            if (type === 'email') {
-                searchValue = document.getElementById('contactEmail').value.trim().toLowerCase();
-                if (!searchValue) { modalError.textContent = '❌ Masukkan email!'; modalError.style.display = 'block'; return; }
-                if (searchValue === currentUser.email) { modalError.textContent = '❌ Ini email Anda sendiri!'; modalError.style.display = 'block'; return; }
-            } else {
-                let rawPhone = document.getElementById('contactPhone').value.trim();
-                if (!rawPhone) { modalError.textContent = '❌ Masukkan nomor telepon!'; modalError.style.display = 'block'; return; }
-                searchValue = formatIndonesianPhone(rawPhone);
-                const digits = searchValue.replace(/\D/g, '');
-                if (digits.length < 10) { modalError.textContent = '❌ Nomor minimal 10 digit!'; modalError.style.display = 'block'; return; }
-                if (searchValue === currentUser.phoneNumber) { modalError.textContent = '❌ Ini nomor Anda sendiri!'; modalError.style.display = 'block'; return; }
+            if (query) {
+                filtered = filtered.filter(u => u.name.toLowerCase().includes(query));
             }
 
-            // Cari user di database
-            let foundUser = null;
-            let searchKey = type === 'email' ? 'email' : 'phoneNumber';
-
-            users.forEach(u => {
-                if (u.id !== currentUser.id) {
-                    if (type === 'email' && u.email && u.email.toLowerCase() === searchValue) {
-                        foundUser = u;
-                    } else if (type === 'phone' && u.phoneNumber === searchValue) {
-                        foundUser = u;
-                    }
-                }
-            });
-
-            if (!foundUser) {
-                modalError.textContent = `❌ ${type === 'email' ? 'Email' : 'Nomor telepon'} tidak ditemukan. Pastikan user sudah terdaftar di Loop.`;
-                modalError.style.display = 'block';
+            if (filtered.length === 0) {
+                results.innerHTML = `
+                        <div style="text-align:center;color:#999;padding:20px;">
+                            ${query ? '🔍 Tidak ditemukan' : '👥 Tidak ada pengguna lain'}
+                        </div>
+                    `;
                 return;
             }
 
-            // Cek apakah sudah ada chat
-            let existingChat = chats.find(c => {
+            results.innerHTML = filtered.map(u => {
+                const isAdded = chats.some(c => {
+                    if (c.type === 'private') {
+                        return c.participants.includes(currentUser.id) && c.participants.includes(u.id);
+                    }
+                    return false;
+                });
+
+                return `
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #f0f0f0;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:40px;height:40px;border-radius:50%;background:#25D366;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;flex-shrink:0;">
+                                    ${u.avatar || u.name.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600;color:#333;">${u.name}</div>
+                                    <div style="font-size:12px;color:#999;">${u.online ? '🟢 Online' : '⚪ Offline'}</div>
+                                </div>
+                            </div>
+                            <button onclick="addContact('${u.id}')" style="padding:6px 14px;border:none;border-radius:5px;background:${isAdded ? '#ccc' : '#25D366'};color:white;cursor:${isAdded ? 'default' : 'pointer'};font-size:13px;" ${isAdded ? 'disabled' : ''}>
+                                ${isAdded ? '✅ Sudah' : '+ Tambah'}
+                            </button>
+                        </div>
+                    `;
+            }).join('');
+        }
+
+        function addContact(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (!user) return;
+
+            const existing = chats.find(c => {
                 if (c.type === 'private') {
-                    return c.participants.includes(currentUser.id) && c.participants.includes(foundUser.id);
+                    return c.participants.includes(currentUser.id) && c.participants.includes(user.id);
                 }
                 return false;
             });
 
-            if (existingChat) {
-                modalSuccess.textContent = `✅ ${foundUser.name} sudah ada di kontak Anda!`;
-                modalSuccess.style.display = 'block';
+            if (existing) {
+                document.getElementById('modalSuccess').textContent = `✅ ${user.name} sudah ada di kontak!`;
+                document.getElementById('modalSuccess').style.display = 'block';
                 setTimeout(() => {
                     closeAddContact();
-                    openChat(existingChat.id);
-                }, 1500);
+                    openChat(existing.id);
+                }, 1000);
                 return;
             }
 
-            // Buat chat baru
             const chatRef = database.ref('chats').push();
             chatRef.set({
                 type: 'private',
-                name: foundUser.name,
-                participants: [currentUser.id, foundUser.id],
-                avatar: foundUser.avatar || foundUser.name.charAt(0).toUpperCase(),
+                name: user.name,
+                participants: [currentUser.id, user.id],
+                avatar: user.avatar || user.name.charAt(0).toUpperCase(),
                 createdBy: currentUser.id,
                 createdAt: Date.now(),
                 lastMessage: '',
                 lastTime: ''
             }).then(() => {
-                modalSuccess.textContent = `✅ ${foundUser.name} berhasil ditambahkan!`;
-                modalSuccess.style.display = 'block';
+                document.getElementById('modalSuccess').textContent = `✅ ${user.name} berhasil ditambahkan!`;
+                document.getElementById('modalSuccess').style.display = 'block';
                 setTimeout(() => {
                     closeAddContact();
-                    // Cari chat yang baru dibuat
                     const newChat = chats.find(c => {
                         if (c.type === 'private') {
-                            return c.participants.includes(currentUser.id) && c.participants.includes(foundUser.id);
+                            return c.participants.includes(currentUser.id) && c.participants.includes(
+                            user.id);
                         }
                         return false;
                     });
                     if (newChat) openChat(newChat.id);
-                }, 1500);
+                }, 1000);
             }).catch(err => {
-                modalError.textContent = '❌ Gagal menambahkan kontak: ' + err.message;
-                modalError.style.display = 'block';
+                document.getElementById('modalError').textContent = '❌ Gagal: ' + err.message;
+                document.getElementById('modalError').style.display = 'block';
             });
         }
 
@@ -1627,25 +1314,26 @@ function sendPhoneCode() {
         // CREATE GROUP
         // ============================================================
         function createGroup() {
-            const otherUsers = users.filter(u => u.id !== currentUser.id);
+            const otherUsers = allUsers.filter(u => u.id !== currentUser.id);
             if (otherUsers.length === 0) {
-                alert('Tidak ada user lain untuk dibuat grup! Tambahkan kontak dulu.');
+                alert('Tidak ada pengguna lain! Tambahkan kontak dulu.');
                 return;
             }
 
-            let userList = otherUsers.map((u, i) => `${i+1}. ${u.name} (${u.email || u.phoneNumber || 'No contact'})`).join('\n');
+            let userList = otherUsers.map((u, i) => `${i+1}. ${u.name}`).join('\n');
             const selected = prompt(`Pilih anggota grup (pisahkan dengan koma):\n${userList}\n\nContoh: 1,2,3`);
 
             if (!selected) return;
 
-            const indices = selected.split(',').map(s => parseInt(s.trim()) - 1).filter(i => i >= 0 && i < otherUsers.length);
+            const indices = selected.split(',').map(s => parseInt(s.trim()) - 1).filter(i => i >= 0 && i < otherUsers
+                .length);
             if (indices.length < 2) {
                 alert('Minimal 2 orang untuk grup!');
                 return;
             }
 
             const participants = [currentUser.id, ...indices.map(i => otherUsers[i].id)];
-            const groupName = prompt('Nama grup:') || `Grup Loop ${participants.length} orang`;
+            const groupName = prompt('Nama grup:') || `Grup ${participants.length} orang`;
 
             const chatRef = database.ref('chats').push();
             chatRef.set({
@@ -1659,7 +1347,7 @@ function sendPhoneCode() {
                 lastTime: ''
             });
 
-            alert('✅ Grup Loop berhasil dibuat!');
+            alert('✅ Grup berhasil dibuat!');
         }
 
         // ============================================================
@@ -1679,8 +1367,8 @@ function sendPhoneCode() {
 
             const otherParticipants = chat.participants ? chat.participants.filter(id => id !== currentUser.id) : [];
             if (chat.type === 'private' && otherParticipants.length === 1) {
-                const other = users.find(u => u.id === otherParticipants[0]);
-                status.innerHTML = other && other.online ? 'Online <span class="online-status"></span>' : 'Offline <span class="online-status offline"></span>';
+                const other = allUsers.find(u => u.id === otherParticipants[0]);
+                status.textContent = other && other.online ? '🟢 Online' : '⚪ Offline';
             } else {
                 status.textContent = `${chat.participants ? chat.participants.length : 0} anggota`;
             }
@@ -1692,21 +1380,22 @@ function sendPhoneCode() {
 
                 if (msgs.length === 0) {
                     container.innerHTML = `
-                        <div class="empty-state">
-                            <div class="icon">🗨️</div>
-                            <p>Belum ada pesan di Loop</p>
-                            <p style="font-size:12px;color:#bbb;">Mulai obrolan sekarang!</p>
-                        </div>
-                    `;
+                            <div class="empty-state">
+                                <div class="icon">🗨️</div>
+                                <p>Belum ada pesan</p>
+                                <p style="font-size:12px;color:#bbb;">Mulai obrolan sekarang!</p>
+                            </div>
+                        `;
                     return;
                 }
 
                 container.innerHTML = msgs.map(msg => {
                     const isSent = msg.senderId === currentUser.id;
-                    const sender = users.find(u => u.id === msg.senderId);
+                    const sender = allUsers.find(u => u.id === msg.senderId);
                     const senderName = sender ? sender.name : 'Unknown';
                     let html = `<div class="message ${isSent ? 'sent' : 'received'}">`;
-                    if (!isSent && chat.type === 'group') html += `<div class="sender-name">${senderName}</div>`;
+                    if (!isSent && chat.type === 'group') html +=
+                        `<div class="sender-name">${senderName}</div>`;
                     html += `<div class="msg-text">${msg.text}</div>`;
                     html += `<div class="msg-time">${msg.time}</div></div>`;
                     return html;
@@ -1744,35 +1433,13 @@ function sendPhoneCode() {
         }
 
         document.getElementById('messageInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
+            if (e.key === 'Enter') { e.preventDefault();
+                sendMessage(); }
         });
 
-        document.getElementById('otpInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') { e.preventDefault(); verifyOTP(); }
-        });
-
-        document.getElementById('otpPhoneInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') { e.preventDefault(); verifyPhoneOTP(); }
-        });
-
-        document.getElementById('phoneInput').addEventListener('input', function(e) {
-            this.value = this.value.replace(/[^0-9]/g, '');
-        });
-
-        document.getElementById('contactPhone').addEventListener('input', function(e) {
-            this.value = this.value.replace(/[^0-9]/g, '');
-        });
-
-        function clearChat() {
-            if (!currentChatId) return;
-            if (confirm('Hapus semua pesan di chat ini?')) {
-                database.ref('messages/' + currentChatId).remove().then(() => {
-                    database.ref('chats/' + currentChatId).update({ lastMessage: '', lastTime: '' });
-                    renderChatRoom(currentChatId);
-                });
-            }
-        }
-
+        // ============================================================
+        // SCROLL
+        // ============================================================
         function scrollToBottom() {
             const container = document.getElementById('chatMessages');
             setTimeout(() => { container.scrollTop = container.scrollHeight; }, 100);
@@ -1783,7 +1450,9 @@ function sendPhoneCode() {
             if (e.target === this) closeAddContact();
         });
 
-        console.log('🗨️ Loop siap! Tambahkan kontak dengan tombol + Kontak');
+        console.log('🗨️ Loop siap!');
+        console.log('📝 Login dengan nama atau daftar akun baru.');
+        console.log('➕ Tambah kontak dengan mencari nama.');
     </script>
 
 </body>
