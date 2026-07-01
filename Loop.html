@@ -1201,64 +1201,96 @@
         }
 
         // ============================================================
-        // PHONE AUTH
-        // ============================================================
-        function sendPhoneCode() {
-            let rawPhone = document.getElementById('phoneInput').value.trim();
-            if (!rawPhone) { showError('❌ Masukkan nomor telepon!'); return; }
+// PHONE AUTH - FIX VERSION 2
+// ============================================================
 
-            const phoneNumber = formatIndonesianPhone(rawPhone);
-            const digits = phoneNumber.replace(/\D/g, '');
-            if (digits.length < 10) { showError('❌ Nomor minimal 10 digit!'); return; }
-
-            const btn = document.getElementById('sendPhoneBtn');
-            btn.disabled = true;
-            btn.textContent = 'Mengirim...';
-            hideMessages();
-
-            recaptchaVerifier.render().then(() => {
-                return auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier);
-            })
-            .then((result) => {
-                phoneConfirmationResult = result;
-                document.getElementById('otpPhoneSection').style.display = 'block';
-                document.getElementById('sendPhoneBtn').style.display = 'none';
-                showSuccess('✅ Kode dikirim ke ' + phoneNumber);
-                btn.disabled = false;
-                btn.textContent = 'Kirim Kode via SMS';
-                startPhoneTimer();
-                document.getElementById('otpPhoneInput').focus();
-            })
-            .catch((error) => {
-                showError('❌ Gagal: ' + error.message);
-                btn.disabled = false;
-                btn.textContent = 'Kirim Kode via SMS';
-                recaptchaVerifier.clear();
-            });
-        }
-
-        function verifyPhoneOTP() {
-            const code = document.getElementById('otpPhoneInput').value.trim();
-            if (code.length !== 6) { showError('❌ Masukkan 6 digit kode'); return; }
-
-            const btn = document.getElementById('verifyPhoneBtn');
-            btn.disabled = true;
-            btn.textContent = 'Memverifikasi...';
-            hideMessages();
-
-            phoneConfirmationResult.confirm(code)
-                .then(result => checkOrCreateUser(result.user, 'phone'))
-                .then(() => { clearPhoneTimer(); btn.disabled = false; btn.textContent = 'Verifikasi'; })
-                .catch(error => { showError('❌ ' + error.message); btn.disabled = false; btn.textContent = 'Verifikasi'; });
-        }
-
-        function resendPhoneOTP() {
-            showSuccess('📱 Kirim ulang kode...');
-            document.getElementById('otpPhoneSection').style.display = 'none';
-            document.getElementById('sendPhoneBtn').style.display = 'block';
+// Hapus reCAPTCHA lama dan buat baru
+function resetRecaptcha() {
+    try {
+        if (recaptchaVerifier) {
             recaptchaVerifier.clear();
-            setTimeout(() => sendPhoneCode(), 500);
+            recaptchaVerifier = null;
         }
+    } catch(e) {}
+    
+    // Buat reCAPTCHA baru dengan ukuran visible (bukan invisible)
+    recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+        'size': 'normal',
+        'callback': function(response) {
+            console.log('✅ reCAPTCHA selesai');
+        },
+        'expired-callback': function() {
+            console.log('⏰ reCAPTCHA expired, reset...');
+            resetRecaptcha();
+        }
+    });
+    
+    return recaptchaVerifier.render();
+}
+
+// Kirim kode dengan reCAPTCHA visible
+function sendPhoneCode() {
+    let rawPhone = document.getElementById('phoneInput').value.trim();
+    rawPhone = rawPhone.replace(/[^0-9]/g, '');
+    
+    if (!rawPhone) {
+        showError('❌ Masukkan nomor telepon!');
+        return;
+    }
+
+    // Format ke +62 dengan benar
+    let phoneNumber = rawPhone;
+    phoneNumber = phoneNumber.replace(/^0+/, '');
+    if (!phoneNumber.startsWith('62')) {
+        phoneNumber = '+62' + phoneNumber;
+    } else {
+        phoneNumber = '+' + phoneNumber;
+    }
+
+    const digits = phoneNumber.replace(/\D/g, '');
+    if (digits.length < 10) {
+        showError('❌ Nomor minimal 10 digit!');
+        return;
+    }
+
+    const btn = document.getElementById('sendPhoneBtn');
+    btn.disabled = true;
+    btn.textContent = 'Mengirim...';
+    hideMessages();
+
+    // Reset reCAPTCHA dulu
+    resetRecaptcha().then(function() {
+        console.log('📱 Mengirim ke:', phoneNumber);
+        return auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier);
+    })
+    .then(function(confirmation) {
+        phoneConfirmationResult = confirmation;
+        document.getElementById('otpPhoneSection').style.display = 'block';
+        document.getElementById('sendPhoneBtn').style.display = 'none';
+        showSuccess('✅ Kode dikirim ke ' + phoneNumber);
+        btn.disabled = false;
+        btn.textContent = 'Kirim Kode via SMS';
+        startPhoneTimer();
+        document.getElementById('otpPhoneInput').focus();
+        document.getElementById('otpPhoneInput').value = '';
+    })
+    .catch(function(error) {
+        console.error('❌ Error:', error);
+        let errorMsg = error.message;
+        if (error.code === 'auth/operation-not-allowed') {
+            errorMsg = 'Phone Authentication belum aktif. Coba refresh halaman.';
+        } else if (error.code === 'auth/invalid-phone-number') {
+            errorMsg = 'Nomor tidak valid. Gunakan 8123456789';
+        } else if (error.code === 'auth/too-many-requests') {
+            errorMsg = 'Terlalu banyak permintaan. Tunggu 5 menit.';
+        }
+        showError('❌ ' + errorMsg);
+        btn.disabled = false;
+        btn.textContent = 'Kirim Kode via SMS';
+        document.getElementById('sendPhoneBtn').style.display = 'block';
+        resetRecaptcha();
+    });
+}
 
         // ============================================================
         // CHECK OR CREATE USER
